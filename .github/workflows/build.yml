@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
 
   # 上游报告一落地就重建，不再等整点（原来实际一天只跑 1-4 次，最长晚约 20 小时）
-  workflow_run:
-    workflows: ["Run Private Python Scripts"]
-    types: [completed]
+  # 跨仓用不了 workflow_run，只能由 scout 那边 repository_dispatch 过来
+  repository_dispatch:
+    types: [reports-updated]
 
   schedule:
     - cron: "0 * * * *"
@@ -19,10 +19,6 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    # workflow_run 会在上游失败时也触发，这里只放行成功的上游构建
-    if: >
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
 
     steps:
       # ======================================================
